@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modu-Elves — Holiday Greeting</title>
+  <style>
+    /* Festive dark winter palette and design tokens */
+    :root {
+      --bg-top: #081826;
+      --bg-bottom: #12332c;
+      --card-bg: rgba(11, 27, 36, 0.84);
+      --card-border: rgba(255, 255, 255, 0.14);
+      --text-main: #f7faf8;
+      --text-muted: #c8dcd4;
+      --accent-gold: #f5c451;
+      --accent-green: #2ea86f;
+      --accent-red: #d94848;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(160deg, var(--bg-top) 0%, #0d262b 52%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Fullscreen non-interactive snowfall overlay */
+    .snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 4;
+    }
+
+    /* Dynamic Winter Scene Background Layer */
+    .winter-scene {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    /* Twinkling Stars */
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: #fff9d6;
+      box-shadow: 0 0 8px rgba(255, 249, 214, 0.85);
+      animation: twinkle var(--twinkle-dur, 3s) ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      0% {
+        opacity: 0.2;
+        transform: scale(0.8);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1.25);
+      }
+    }
+
+    /* Glowing Crescent Moon */
+    .moon {
+      position: absolute;
+      top: clamp(22px, 5vh, 48px);
+      right: clamp(24px, 7vw, 88px);
+      width: clamp(58px, 8vw, 86px);
+      height: clamp(58px, 8vw, 86px);
+      filter: drop-shadow(0 0 22px rgba(255, 236, 168, 0.55));
+      animation: moonFloat 7s ease-in-out infinite alternate;
+    }
+
+    @keyframes moonFloat {
+      0% {
+        transform: translateY(0px) rotate(-4deg);
+      }
+      100% {
+        transform: translateY(-7px) rotate(3deg);
+      }
+    }
+
+    /* Flying Santa & Reindeer Sleigh */
+    .santa-flight {
+      position: absolute;
+      top: clamp(56px, 11vh, 115px);
+      left: -340px;
+      width: clamp(230px, 30vw, 330px);
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45));
+      animation: flyAcross 22s linear infinite;
+    }
+
+    @keyframes flyAcross {
+      0% {
+        transform: translateX(-10vw) translateY(14px) rotate(-3deg);
+        opacity: 0;
+      }
+      6% {
+        opacity: 1;
+      }
+      25% {
+        transform: translateX(30vw) translateY(-14px) rotate(2deg);
+      }
+      50% {
+        transform: translateX(65vw) translateY(10px) rotate(-2deg);
+      }
+      75% {
+        transform: translateX(98vw) translateY(-16px) rotate(3deg);
+      }
+      94% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateX(132vw) translateY(-4px) rotate(-1deg);
+        opacity: 0;
+      }
+    }
+
+    /* Rolling Snowy Hills at Bottom */
+    .snow-hills {
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 100%;
+      height: clamp(135px, 24vh, 225px);
+    }
+
+    /* Swaying Decorated Pine Trees */
+    .pine-tree {
+      position: absolute;
+      bottom: clamp(46px, 8vh, 88px);
+      transform-origin: bottom center;
+      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.35));
+      animation: treeSway var(--sway-dur, 5s) ease-in-out infinite alternate;
+    }
+
+    .pine-left-1 {
+      left: 3%;
+      width: clamp(54px, 7vw, 84px);
+      --sway-dur: 5.4s;
+    }
+
+    .pine-left-2 {
+      left: 11%;
+      bottom: clamp(64px, 10vh, 112px);
+      width: clamp(40px, 5vw, 62px);
+      opacity: 0.88;
+      --sway-dur: 4.6s;
+    }
+
+    .pine-right-1 {
+      right: 4%;
+      width: clamp(58px, 7.5vw, 88px);
+      --sway-dur: 5.8s;
+    }
+
+    .pine-right-2 {
+      right: 12%;
+      bottom: clamp(66px, 10.5vh, 115px);
+      width: clamp(42px, 5vw, 64px);
+      opacity: 0.88;
+      --sway-dur: 4.9s;
+    }
+
+    @keyframes treeSway {
+      0% {
+        transform: rotate(-2deg);
+      }
+      100% {
+        transform: rotate(2.2deg);
+      }
+    }
+
+    /* Cheerful Animated Snowmen */
+    .snowman {
+      position: absolute;
+      bottom: clamp(24px, 4.5vh, 52px);
+      transform-origin: bottom center;
+      filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.38));
+      animation: snowmanBob var(--bob-dur, 3.8s) ease-in-out infinite alternate;
+    }
+
+    .snowman-left {
+      left: clamp(14px, 7vw, 110px);
+      width: clamp(72px, 9.5vw, 108px);
+      --bob-dur: 3.6s;
+    }
+
+    .snowman-right {
+      right: clamp(14px, 7vw, 110px);
+      width: clamp(68px, 9vw, 102px);
+      --bob-dur: 4.2s;
+    }
+
+    @keyframes snowmanBob {
+      0% {
+        transform: translateY(0px) rotate(-2.5deg);
+      }
+      100% {
+        transform: translateY(-5px) rotate(2.5deg);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .pine-left-2,
+      .pine-right-2 {
+        display: none;
+      }
+      .snowman-left {
+        left: 6px;
+        width: 66px;
+      }
+      .snowman-right {
+        right: 6px;
+        width: 62px;
+      }
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -20px;
+      color: rgba(255, 255, 255, 0.92);
+      text-shadow: 0 0 6px rgba(255, 255, 255, 0.55);
+      user-select: none;
+      animation-name: fall;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-10vh) translateX(0px) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.95;
+      }
+      88% {
+        opacity: 0.9;
+      }
+      100% {
+        transform: translateY(110vh) translateX(34px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* Single centered frosted card */
+    .card {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      max-width: 560px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 36px 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      text-align: center;
+    }
+
+    /* Top badge without TSU4 */
+    .badge {
+      display: inline-block;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(46, 168, 111, 0.18);
+      border: 1px solid rgba(245, 196, 81, 0.42);
+      color: var(--accent-gold);
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      margin-bottom: 24px;
+    }
+
+    /* Centered English holiday message */
+    .greeting {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.4rem, 4vw, 1.95rem);
+      line-height: 1.48;
+      color: var(--text-main);
+      margin-bottom: 32px;
+    }
+
+    /* Music player panel */
+    .player {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 18px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .player-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .song-title {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      text-align: left;
+    }
+
+    .play-btn {
+      appearance: none;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent-green), #1f7a50);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 11px 22px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(46, 168, 111, 0.28);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .play-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    .play-btn:active {
+      transform: scale(0.98);
+    }
+
+    .play-btn.playing {
+      background: linear-gradient(135deg, var(--accent-red), #a83232);
+      box-shadow: 0 6px 18px rgba(217, 72, 72, 0.3);
+    }
+
+    .volume-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent-gold);
+      cursor: pointer;
+    }
+
+    .volume-value {
+      min-width: 38px;
+      text-align: right;
+      color: var(--accent-gold);
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- Dynamic Winter Background Scene (Stars, Moon, Santa Sleigh, Trees, Snowmen, Hills) -->
+  <div class="winter-scene" id="winterScene" aria-hidden="true">
+    <!-- Twinkling Stars Container -->
+    <div id="starsContainer"></div>
+
+    <!-- Glowing Crescent Moon -->
+    <svg class="moon" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="44" fill="rgba(255, 236, 168, 0.14)" />
+      <path d="M62 14C42.1 17.5 27 34.8 27 55.6C27 78.9 45.9 97.8 69.2 97.8C75.7 97.8 81.9 96.3 87.4 93.7C78.7 99.6 68.1 103 56.7 103C26.5 103 2 78.5 2 48.3C2 23.8 18.1 3.1 40.3 -3.8C48.1 -1.8 55.7 4.6 62 14Z" transform="translate(8, -2) scale(0.86)" fill="#FFF2B2" />
+    </svg>
+
+    <!-- Santa Claus & Reindeer Sleigh Flying Across Sky -->
+    <svg class="santa-flight" viewBox="0 0 420 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Sparkling Magic Trail -->
+      <circle cx="14" cy="74" r="3" fill="#F5C451" opacity="0.85" />
+      <circle cx="32" cy="66" r="2.2" fill="#FFF7D6" opacity="0.9" />
+      <circle cx="48" cy="78" r="2.8" fill="#F5C451" opacity="0.75" />
+      <circle cx="68" cy="68" r="2" fill="#FFFFFF" opacity="0.85" />
+      <circle cx="84" cy="75" r="3.2" fill="#F5C451" opacity="0.9" />
+
+      <!-- Sleigh Runners & Body -->
+      <path d="M96 86H172C182 86 188 79 188 72" stroke="#F5C451" stroke-width="3.5" stroke-linecap="round" />
+      <path d="M112 86V76M156 86V76" stroke="#F5C451" stroke-width="3" />
+      <path d="M98 54C102 72 114 77 136 77H166C175 77 180 69 178 58H154C147 58 142 64 132 64H116L106 50C102 47 97 50 98 54Z" fill="#D9383A" stroke="#F5C451" stroke-width="2" />
+
+      <!-- Gift Sack -->
+      <circle cx="118" cy="54" r="12" fill="#2EA86F" />
+      <rect x="111" y="42" width="10" height="10" rx="2" fill="#F5C451" />
+
+      <!-- Santa Claus -->
+      <circle cx="144" cy="48" r="10" fill="#D9383A" />
+      <circle cx="146" cy="36" r="6.5" fill="#FCD5B5" />
+      <!-- Santa Beard & Hat -->
+      <path d="M141 38C141 44 152 44 152 38Z" fill="#FFFFFF" />
+      <path d="M140 33C141 25 151 25 152 33H140Z" fill="#D9383A" />
+      <circle cx="138" cy="31" r="2.5" fill="#FFFFFF" />
+
+      <!-- Reins -->
+      <path d="M174 62Q225 56 268 58M268 58Q305 54 342 54" stroke="#F5C451" stroke-width="1.5" stroke-dasharray="3 2" />
+
+      <!-- Back Reindeer -->
+      <g transform="translate(248, 34)">
+        <ellipse cx="24" cy="28" rx="15" ry="8" fill="#8C583A" />
+        <path d="M13 33L9 46M19 34L17 47M31 34L34 47M36 32L42 44" stroke="#6E4229" stroke-width="2.5" stroke-linecap="round" />
+        <path d="M34 24L41 13L47 16L40 27Z" fill="#8C583A" />
+        <ellipse cx="44" cy="14" rx="6.5" ry="4.5" fill="#9E6544" />
+        <path d="M41 10L39 2M41 6L36 4M44 10L46 2M44 6L49 4" stroke="#F5C451" stroke-width="1.8" stroke-linecap="round" />
+        <circle cx="50" cy="14" r="2" fill="#3B2314" />
+      </g>
+
+      <!-- Lead Reindeer (Rudolph) -->
+      <g transform="translate(324, 28)">
+        <ellipse cx="24" cy="28" rx="16" ry="8.5" fill="#9E6544" />
+        <path d="M13 33L8 46M19 34L17 47M31 34L35 47M37 32L44 43" stroke="#6E4229" stroke-width="2.6" stroke-linecap="round" />
+        <path d="M35 24L42 12L48 16L41 27Z" fill="#9E6544" />
+        <ellipse cx="45" cy="13" rx="7" ry="4.8" fill="#B07350" />
+        <path d="M42 9L40 1M42 5L37 3M45 9L47 1M45 5L50 3" stroke="#F5C451" stroke-width="1.9" stroke-linecap="round" />
+        <!-- Glowing Red Nose -->
+        <circle cx="52" cy="13" r="3.2" fill="#FF3B3B" />
+        <circle cx="52" cy="13" r="6" fill="rgba(255, 59, 59, 0.35)" />
+      </g>
+    </svg>
+
+    <!-- Decorated Pine Trees -->
+    <svg class="pine-tree pine-left-1" viewBox="0 0 90 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="39" y="102" width="12" height="24" rx="2" fill="#5C3A21" />
+      <polygon points="45,8 14,54 76,54" fill="#1B6B4A" />
+      <polygon points="45,32 10,80 80,80" fill="#15573C" />
+      <polygon points="45,56 6,106 84,106" fill="#0F442E" />
+      <polygon points="45,4 47,10 53,10 48,14 50,20 45,16 40,20 42,14 37,10 43,10" fill="#F5C451" />
+      <circle cx="34" cy="44" r="3" fill="#FF595E" />
+      <circle cx="56" cy="48" r="3" fill="#F5C451" />
+      <circle cx="28" cy="70" r="3.2" fill="#60A5FA" />
+      <circle cx="60" cy="72" r="3.2" fill="#FF595E" />
+      <circle cx="24" cy="94" r="3.5" fill="#F5C451" />
+      <circle cx="46" cy="90" r="3.5" fill="#FF595E" />
+      <circle cx="66" cy="96" r="3.5" fill="#60A5FA" />
+    </svg>
+
+    <svg class="pine-tree pine-left-2" viewBox="0 0 90 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="39" y="102" width="12" height="24" rx="2" fill="#5C3A21" />
+      <polygon points="45,12 16,56 74,56" fill="#1E7551" />
+      <polygon points="45,36 11,82 79,82" fill="#165C3F" />
+      <polygon points="45,58 7,106 83,106" fill="#104730" />
+      <circle cx="45" cy="12" r="4" fill="#F5C451" />
+      <circle cx="35" cy="68" r="3" fill="#F5C451" />
+      <circle cx="55" cy="92" r="3" fill="#FF595E" />
+    </svg>
+
+    <svg class="pine-tree pine-right-1" viewBox="0 0 90 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="39" y="102" width="12" height="24" rx="2" fill="#5C3A21" />
+      <polygon points="45,8 14,54 76,54" fill="#1B6B4A" />
+      <polygon points="45,32 10,80 80,80" fill="#15573C" />
+      <polygon points="45,56 6,106 84,106" fill="#0F442E" />
+      <polygon points="45,4 47,10 53,10 48,14 50,20 45,16 40,20 42,14 37,10 43,10" fill="#F5C451" />
+      <circle cx="54" cy="42" r="3" fill="#FF595E" />
+      <circle cx="33" cy="48" r="3" fill="#60A5FA" />
+      <circle cx="62" cy="68" r="3.2" fill="#F5C451" />
+      <circle cx="30" cy="73" r="3.2" fill="#FF595E" />
+      <circle cx="65" cy="94" r="3.5" fill="#60A5FA" />
+      <circle cx="44" cy="92" r="3.5" fill="#F5C451" />
+      <circle cx="24" cy="96" r="3.5" fill="#FF595E" />
+    </svg>
+
+    <svg class="pine-tree pine-right-2" viewBox="0 0 90 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="39" y="102" width="12" height="24" rx="2" fill="#5C3A21" />
+      <polygon points="45,12 16,56 74,56" fill="#1E7551" />
+      <polygon points="45,36 11,82 79,82" fill="#165C3F" />
+      <polygon points="45,58 7,106 83,106" fill="#104730" />
+      <circle cx="45" cy="12" r="4" fill="#F5C451" />
+      <circle cx="52" cy="66" r="3" fill="#60A5FA" />
+      <circle cx="34" cy="90" r="3" fill="#F5C451" />
+    </svg>
+
+    <!-- Rolling Snowy Hills -->
+    <svg class="snow-hills" viewBox="0 0 1440 240" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0 115C240 55 480 155 740 105C1000 55 1220 135 1440 90V240H0Z" fill="#B9D7E8" fill-opacity="0.35" />
+      <path d="M0 145C310 190 560 95 880 140C1140 175 1310 125 1440 140V240H0Z" fill="#DCEEF8" fill-opacity="0.72" />
+      <path d="M0 175C280 135 610 215 950 170C1180 140 1330 185 1440 175V240H0Z" fill="#F3FAFF" />
+    </svg>
+
+    <!-- Cheerful Snowman Left (with Top Hat & Red Scarf) -->
+    <svg class="snowman snowman-left" viewBox="0 0 120 145" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Stick Arms -->
+      <path d="M36 78L10 60M16 64L12 54M19 67L10 69" stroke="#6B4423" stroke-width="3.5" stroke-linecap="round" />
+      <path d="M84 78L110 60M104 64L108 54M101 67L110 69" stroke="#6B4423" stroke-width="3.5" stroke-linecap="round" />
+      <!-- Snowballs -->
+      <circle cx="60" cy="112" r="28" fill="#F4FAFF" stroke="#CBE2F0" stroke-width="2" />
+      <circle cx="60" cy="74" r="21" fill="#F8FCFF" stroke="#CBE2F0" stroke-width="2" />
+      <circle cx="60" cy="43" r="15" fill="#FFFFFF" stroke="#CBE2F0" stroke-width="2" />
+      <!-- Buttons -->
+      <circle cx="60" cy="68" r="2.5" fill="#1E293B" />
+      <circle cx="60" cy="78" r="2.5" fill="#1E293B" />
+      <circle cx="60" cy="88" r="2.5" fill="#1E293B" />
+      <!-- Scarf -->
+      <rect x="44" y="54" width="32" height="7" rx="3.5" fill="#D9383A" />
+      <path d="M66 58L74 78L65 80L60 60Z" fill="#D9383A" />
+      <!-- Eyes, Carrot Nose & Smile -->
+      <circle cx="55" cy="40" r="2" fill="#0F172A" />
+      <circle cx="65" cy="40" r="2" fill="#0F172A" />
+      <polygon points="60,43 74,46 60,48" fill="#F97316" />
+      <path d="M54 49Q60 53 66 49" stroke="#0F172A" stroke-width="1.8" stroke-linecap="round" />
+      <!-- Top Hat -->
+      <rect x="42" y="26" width="36" height="4.5" rx="2" fill="#1E293B" />
+      <rect x="48" y="10" width="24" height="17" rx="2" fill="#1E293B" />
+      <rect x="48" y="22" width="24" height="3.5" fill="#D9383A" />
+    </svg>
+
+    <!-- Cheerful Snowman Right (with Santa Beanie & Green Scarf) -->
+    <svg class="snowman snowman-right" viewBox="0 0 120 145" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Stick Arms -->
+      <path d="M36 78L12 64M18 67L13 58" stroke="#6B4423" stroke-width="3.5" stroke-linecap="round" />
+      <path d="M84 78L108 62M102 66L107 57" stroke="#6B4423" stroke-width="3.5" stroke-linecap="round" />
+      <!-- Snowballs -->
+      <circle cx="60" cy="112" r="28" fill="#F4FAFF" stroke="#CBE2F0" stroke-width="2" />
+      <circle cx="60" cy="74" r="21" fill="#F8FCFF" stroke="#CBE2F0" stroke-width="2" />
+      <circle cx="60" cy="43" r="15" fill="#FFFFFF" stroke="#CBE2F0" stroke-width="2" />
+      <!-- Buttons -->
+      <circle cx="60" cy="69" r="2.5" fill="#1E293B" />
+      <circle cx="60" cy="79" r="2.5" fill="#1E293B" />
+      <!-- Green & Gold Scarf -->
+      <rect x="44" y="54" width="32" height="7" rx="3.5" fill="#2EA86F" />
+      <path d="M48 58L41 77L49 79L55 60Z" fill="#2EA86F" />
+      <!-- Eyes, Carrot Nose & Smile -->
+      <circle cx="55" cy="40" r="2" fill="#0F172A" />
+      <circle cx="65" cy="40" r="2" fill="#0F172A" />
+      <polygon points="60,43 46,46 60,48" fill="#F97316" />
+      <path d="M54 49Q60 53 66 49" stroke="#0F172A" stroke-width="1.8" stroke-linecap="round" />
+      <!-- Festive Beanie -->
+      <path d="M46 31C46 19 74 19 74 31Z" fill="#D9383A" />
+      <rect x="44" y="28" width="32" height="5" rx="2.5" fill="#FFFFFF" />
+      <circle cx="60" cy="16" r="4.5" fill="#F5C451" />
+    </svg>
+  </div>
+
+  <!-- Animated Snowflakes Overlay -->
+  <div class="snow-container" id="snowContainer" aria-hidden="true"></div>
+
+  <!-- Single Centered Column Card -->
+  <main class="card">
+    <div class="badge">🎄 Modu-Elves • Gallery of Possibilities ✨</div>
+
+    <p class="greeting">
+      “Happy holidays! Remember to enjoy time with your family and your loved ones, since every Christmas itself is a gift.”
+    </p>
+
+    <section class="player" aria-label="Holiday music player">
+      <div class="player-top">
+        <span class="song-title">🎵 Holiday Melody — Jingle Bells</span>
+        <button type="button" class="play-btn" id="toggleMusicBtn" aria-pressed="false">▶ Play Music</button>
+      </div>
+      <div class="volume-row">
+        <label for="volumeSlider">Volume</label>
+        <input type="range" id="volumeSlider" min="0" max="1" step="0.02" value="0.35" />
+        <span class="volume-value" id="volumeValue">35%</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. TWINKLING STARS & CONTINUOUS FALLING SNOW ANIMATION
+    // =========================================================================
+    (function initWinterAtmosphere() {
+      const starsContainer = document.getElementById("starsContainer");
+      if (starsContainer) {
+        const starCount = 42;
+        for (let i = 0; i < starCount; i++) {
+          const star = document.createElement("span");
+          star.className = "star";
+          const size = 1.5 + Math.random() * 2.5;
+          star.style.width = `${size}px`;
+          star.style.height = `${size}px`;
+          star.style.left = `${Math.random() * 100}%`;
+          star.style.top = `${Math.random() * 48}%`;
+          star.style.setProperty("--twinkle-dur", `${2 + Math.random() * 3.5}s`);
+          star.style.animationDelay = `${Math.random() * -4}s`;
+          starsContainer.appendChild(star);
+        }
+      }
+
+      const snowContainer = document.getElementById("snowContainer");
+      if (snowContainer) {
+        const glyphs = ["❄", "❅", "❆", "•"];
+        const flakeCount = 58;
+        for (let i = 0; i < flakeCount; i++) {
+          const flake = document.createElement("span");
+          flake.className = "snowflake";
+          flake.textContent = glyphs[i % glyphs.length];
+          flake.style.left = `${Math.random() * 100}%`;
+          flake.style.fontSize = `${11 + Math.random() * 15}px`;
+          flake.style.opacity = `${0.65 + Math.random() * 0.35}`;
+          flake.style.animationDuration = `${6.5 + Math.random() * 8.5}s`;
+          flake.style.animationDelay = `${Math.random() * -14}s`;
+          snowContainer.appendChild(flake);
+        }
+      }
+    })();
+
+    // =========================================================================
+    // 2. WEB AUDIO API SYNTHESIZER ("JINGLE BELLS")
+    // =========================================================================
+    (function initHolidayMusic() {
+      const toggleBtn = document.getElementById("toggleMusicBtn");
+      const volumeSlider = document.getElementById("volumeSlider");
+      const volumeValue = document.getElementById("volumeValue");
+
+      const NOTE_FREQ = {
+        G4: 392.00,
+        A4: 440.00,
+        B4: 493.88,
+        C5: 523.25,
+        D5: 587.33,
+        E5: 659.25,
+        F5: 698.46,
+        G5: 783.99
+      };
+
+      // [note, duration in quarter beats] — Jingle Bells Chorus
+      const MELODY = [
+        ["E5", 1], ["E5", 1], ["E5", 2],
+        ["E5", 1], ["E5", 1], ["E5", 2],
+        ["E5", 1], ["G5", 1], ["C5", 1.5], ["D5", 0.5],
+        ["E5", 4],
+        ["F5", 1], ["F5", 1], ["F5", 1.5], ["F5", 0.5],
+        ["F5", 1], ["E5", 1], ["E5", 1], ["E5", 0.5], ["E5", 0.5],
+        ["E5", 1], ["D5", 1], ["D5", 1], ["E5", 1],
+        ["D5", 2], ["G5", 2],
+        ["E5", 1], ["E5", 1], ["E5", 2],
+        ["E5", 1], ["E5", 1], ["E5", 2],
+        ["E5", 1], ["G5", 1], ["C5", 1.5], ["D5", 0.5],
+        ["E5", 4],
+        ["F5", 1], ["F5", 1], ["F5", 1.5], ["F5", 0.5],
+        ["F5", 1], ["E5", 1], ["E5", 1], ["E5", 0.5], ["E5", 0.5],
+        ["G5", 1], ["G5", 1], ["F5", 1], ["D5", 1],
+        ["C5", 3.5], [null, 0.5]
+      ];
+
+      let audioCtx = null;
+      let masterGain = null;
+      let isPlaying = false;
+      let loopTimer = null;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = parseFloat(volumeSlider.value);
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      }
+
+      function playNote(freq, startTime, durationSec) {
+        const osc = audioCtx.createOscillator();
+        const overtone = audioCtx.createOscillator();
+        const noteGain = audioCtx.createGain();
+        const overtoneGain = audioCtx.createGain();
+
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, startTime);
+
+        overtone.type = "sine";
+        overtone.frequency.setValueAtTime(freq * 2, startTime);
+        overtoneGain.gain.setValueAtTime(0.12, startTime);
+
+        noteGain.gain.setValueAtTime(0.0001, startTime);
+        noteGain.gain.exponentialRampToValueAtTime(0.28, startTime + 0.02);
+        noteGain.gain.exponentialRampToValueAtTime(0.0001, startTime + Math.max(0.06, durationSec * 0.92));
+
+        osc.connect(noteGain);
+        overtone.connect(overtoneGain);
+        overtoneGain.connect(noteGain);
+        noteGain.connect(masterGain);
+
+        osc.start(startTime);
+        overtone.start(startTime);
+        osc.stop(startTime + durationSec);
+        overtone.stop(startTime + durationSec);
+      }
+
+      function scheduleLoop() {
+        if (!isPlaying) return;
+        try {
+          ensureAudio();
+          const tempoBpm = 132;
+          const beatSec = 60 / tempoBpm;
+          let offset = 0;
+          const now = audioCtx.currentTime + 0.04;
+
+          for (const [note, beats] of MELODY) {
+            const dur = beats * beatSec;
+            const freq = note ? NOTE_FREQ[note] : null;
+            if (freq) {
+              playNote(freq, now + offset, dur);
+            }
+            offset += dur;
+          }
+
+          const totalMs = offset * 1000;
+          loopTimer = window.setTimeout(scheduleLoop, Math.max(50, totalMs - 30));
+        } catch (err) {
+          stopMusic();
+        }
+      }
+
+      function startMusic() {
+        try {
+          ensureAudio();
+          isPlaying = true;
+          toggleBtn.textContent = "⏸ Pause Music";
+          toggleBtn.classList.add("playing");
+          toggleBtn.setAttribute("aria-pressed", "true");
+          scheduleLoop();
+        } catch (err) {
+          isPlaying = false;
+        }
+      }
+
+      function stopMusic() {
+        isPlaying = false;
+        toggleBtn.textContent = "▶ Play Music";
+        toggleBtn.classList.remove("playing");
+        toggleBtn.setAttribute("aria-pressed", "false");
+        if (loopTimer) {
+          clearTimeout(loopTimer);
+          loopTimer = null;
+        }
+      }
+
+      toggleBtn.addEventListener("click", () => {
+        if (isPlaying) {
+          stopMusic();
+        } else {
+          startMusic();
+        }
+      });
+
+      volumeSlider.addEventListener("input", () => {
+        const val = parseFloat(volumeSlider.value);
+        volumeValue.textContent = `${Math.round(val * 100)}%`;
+        if (masterGain && audioCtx) {
+          masterGain.gain.setTargetAtTime(val, audioCtx.currentTime, 0.02);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
